@@ -405,8 +405,9 @@ communityRouter.post(
  * @param {string} id - Community UUID.
  * @param {string} [body.name] - 2-64 characters, must be unique among active communities.
  * @param {string|null} [body.description] - Up to 500 characters.
- * @param {object} [body.settings] - Upserted into `community_settings`.
+ * @param {object} [body.settings] - Upserted into `community_settings`; admin only. Unknown keys are rejected.
  * @returns {200} `{ data: Community }`
+ * @returns {403} Caller is not an admin/treasurer, or is a treasurer changing `settings`.
  * @returns {404} Community not found or soft-deleted.
  * @returns {409} Community name already taken by another community.
  * @see docs/openapi.yaml — PUT /api/v1/communities/{id}
@@ -425,6 +426,16 @@ communityRouter.put(
         description?: string | null;
         settings?: Record<string, unknown>;
       };
+
+      // Settings drive lending limits, invite policy and approval thresholds,
+      // so unlike the profile fields they are an admin-only change.
+      if (settings !== undefined && req.memberRole !== 'admin') {
+        res.status(403).json({
+          data: null,
+          error: 'Requires community role: admin to change settings',
+        });
+        return;
+      }
 
       const community = await getCommunityWithSettings(req.params.id);
       if (!community) {

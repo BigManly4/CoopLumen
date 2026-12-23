@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Pinned the Rust toolchain in `rust-toolchain.toml` (version, rustfmt, clippy, llvm-tools and the `wasm32v1-none` target); CI installs it from that file and Dependabot proposes bumps quarterly (#1107).
+- Documented `GET/PUT/DELETE /api/v1/communities/{id}`, the member endpoints, `GET .../treasury` and `POST .../avatar` in `docs/openapi.yaml`, and corrected the `CommunityDetail` schema to match the handler (#1111).
+- Community settings page at `/communities/[id]/settings` for admins, backed by a strict Zod schema (`ltvLimit`, `inviteMode`, `threshold`, `loanLimit`, `quorum`, `votingPeriodDays`). Unknown keys are now rejected and only admins may change settings; strings are in the English, Swahili, Spanish and French catalogs (#1135).
 - Added authenticated PDF treasury report export using pdfmake, including community information, treasury account details, current Stellar balances, Zod-validated community identifiers, OpenAPI documentation, and backend tests (#553).
 - Added Spanish and French translation catalogs alongside the existing English and Swahili catalogs, registered both locales in the existing internationalization system, and extended language-switcher accessibility and translation tests (#555, #556, #557).
 - Community analytics dashboard at `/communities/[id]/analytics` with Recharts charts for loans by status and transactions per day, plus loan totals and repayment rate, using design-token colours and a text and table alternative for every chart (#550).

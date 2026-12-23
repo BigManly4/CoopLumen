@@ -21,17 +21,55 @@ export const createCommunitySchema = z.object({
   assetIssuer: stellarPublicKey,
 });
 
-// Settings is an open JSON object; only the keys the API acts on are checked,
-// and every other key is kept as the caller sent it.
-const communitySettingsSchema = z
+/**
+ * The community settings the platform reads. The schema is strict: a key that
+ * is not listed here is rejected rather than stored, so a typo cannot silently
+ * configure nothing and the settings page has a documented set to render.
+ *
+ * - `ltvLimit`: loan-to-value cap for community pool loans (loans route).
+ * - `inviteMode`: `open` lets an invite link join directly, `request` turns a
+ *   redeemed invite into a membership request (invite redemption).
+ * - `threshold`: approvals needed on a multisig request (multisig route).
+ * - `loanLimit`, `quorum`, `votingPeriodDays`: governance and lending
+ *   defaults seeded for every community.
+ */
+export const communitySettingsSchema = z
   .object({
     ltvLimit: z
       .number()
       .min(0, { message: 'ltvLimit must be greater than or equal to 0' })
       .max(1, { message: 'ltvLimit must be less than or equal to 1' })
       .optional(),
+    inviteMode: z
+      .enum(['open', 'request'], {
+        message: 'inviteMode must be one of: open, request',
+      })
+      .optional(),
+    threshold: z
+      .number()
+      .int({ message: 'threshold must be a whole number' })
+      .min(1, { message: 'threshold must be at least 1' })
+      .max(20, { message: 'threshold must be at most 20' })
+      .optional(),
+    loanLimit: z
+      .number()
+      .min(0, { message: 'loanLimit must be greater than or equal to 0' })
+      .optional(),
+    quorum: z
+      .number()
+      .min(0, { message: 'quorum must be greater than or equal to 0' })
+      .max(1, { message: 'quorum must be less than or equal to 1' })
+      .optional(),
+    votingPeriodDays: z
+      .number()
+      .int({ message: 'votingPeriodDays must be a whole number' })
+      .min(1, { message: 'votingPeriodDays must be at least 1' })
+      .max(365, { message: 'votingPeriodDays must be at most 365' })
+      .optional(),
   })
-  .passthrough();
+  .strict();
+
+export type CommunitySettings = z.infer<typeof communitySettingsSchema>;
 
 export const updateCommunitySchema = z
   .object({
